@@ -1,0 +1,11 @@
+.git
+Car prediction model
+node_modules
+__pycache__
+*.pyc
+*.pdf
+*.ipynb
+Chart.umd
+README.md
+.vercel
+.env*

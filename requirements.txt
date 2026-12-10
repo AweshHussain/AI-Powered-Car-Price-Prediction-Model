@@ -1,0 +1,8 @@
+Flask
+Flask-Cors
+pandas
+numpy
+scikit-learn
+xgboost-cpu; sys_platform == "linux"
+xgboost; sys_platform != "linux"
+joblib

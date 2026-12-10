@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered car price prediction using Machine Learning and Random Forest Regression. Get instant market value estimates.">
+    <title>AI Powered Car Price Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="scroll-progress"></div>
+    <header class="hero">
+        <div class="hero-content" data-animate="fade-up">
+            <h1>AI Powered Car Price Prediction</h1>
+            <p>Predict your vehicle's market value instantly using Machine Learning and Artificial Intelligence.</p>
+            <div class="hero-buttons">
+                <a href="#predict" class="btn primary">Predict Price</a>
+                <a href="#features" class="btn secondary">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-bg">
+            <div class="blob"></div>
+            <div class="blob2"></div>
+            <div class="glow-circle"></div>
+        </div>
+    </header>
+
+    <section id="predict" class="prediction-section">
+        <h2 data-animate="fade-up">Car Price Prediction</h2>
+        <div class="prediction-card glass" data-animate="zoom">
+            <form id="predictionForm">
+                <div class="form-group">
+                    <label>Brand</label>
+                    <select id="brand" required>
+                        <option value="" disabled selected>Select brand</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Model</label>
+                    <select id="model" required disabled>
+                        <option value="" disabled selected>Select brand first</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Year</label><input type="number" id="year" min="1990" max="2026" placeholder="e.g. 2019"
+                        required></div>
+                <div class="form-group">
+                    <label>Kilometers Driven</label>
+                    <select id="km" required>
+                        <option value="" disabled selected>Select range</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Fuel Type</label><select id="fuel">
+                        <option>Petrol</option>
+                        <option>Diesel</option>
+                        <option>Electric</option>
+                        <option>Hybrid</option>
+                    </select></div>
+                <div class="form-group"><label>Seller Type</label><select id="seller">
+                        <option>Dealer</option>
+                        <option>Individual</option>
+                    </select></div>
+                <div class="form-group"><label>Transmission</label><select id="transmission">
+                        <option>Manual</option>
+                        <option>Automatic</option>
+                    </select></div>
+                <div class="form-group"><label>Owner</label><select id="owner">
+                        <option>First</option>
+                        <option>Second</option>
+                        <option>Third</option>
+                        <option>Fourth &amp; Above</option>
+                    </select></div>
+                <div class="form-group"><label>Engine Capacity (cc)</label><input type="number" id="engine" min="600"
+                        max="6000" placeholder="e.g. 1200" required></div>
+                <div class="form-group"><label>Max Power (bhp)</label><input type="number" id="power" min="30"
+                        max="1200" placeholder="e.g. 82" required></div>
+                <div class="form-group"><label>Seats</label><input type="number" id="seats" min="2" max="10" placeholder="e.g. 5" required>
+                </div>
+                <button type="submit" class="btn primary" id="predictBtn">Predict</button>
+            </form>
+
+            <!-- Loading state -->
+            <div class="loader hidden" id="loader">Predicting your car value...</div>
+
+            <!-- Success result -->
+            <div class="result hidden" id="result">
+                <h3>Estimated Price:</h3>
+                <p id="price"></p>
+                <button class="btn secondary" id="resetBtn">Predict Another</button>
+            </div>
+
+            <!-- Error popup -->
+            <div class="error-popup hidden" id="errorPopup">
+                <div class="error-popup-content">
+                    <span class="error-icon">⚠️</span>
+                    <p id="errorMessage">Something went wrong. Please try again.</p>
+                    <button class="btn primary" id="errorCloseBtn">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Insights Panel -->
+        <div class="insights hidden" id="insights">
+            <div class="insights-header">
+                <h3>Market Insights</h3>
+                <p>How this estimate compares against real listings for <span id="insightBrandName">this brand</span></p>
+            </div>
+
+            <div class="insights-grid">
+                <div class="insight-card position-card">
+                    <h4>Market Position</h4>
+                    <div class="gauge-wrap">
+                        <div class="gauge-track">
+                            <div class="gauge-marker" id="gaugeMarker"></div>
+                        </div>
+                        <div class="gauge-scale">
+                            <span>Low</span>
+                            <span>Average</span>
+                            <span>High</span>
+                        </div>
+                    </div>
+                    <p class="gauge-label" id="gaugeLabel">—</p>
+                    <p class="gauge-sub" id="gaugeSub"></p>
+                </div>
+
+                <div class="insight-card chart-card">
+                    <h4>Price vs. Market Range</h4>
+                    <div class="chart-box"><canvas id="priceCompareChart"></canvas></div>
+                </div>
+
+                <div class="insight-card chart-card">
+                    <h4>Average Price by Year</h4>
+                    <div class="chart-box"><canvas id="trendChart"></canvas></div>
+                </div>
+
+                <div class="insight-card chart-card">
+                    <h4>What Drives Price Most</h4>
+                    <div class="chart-box"><canvas id="importanceChart"></canvas></div>
+                    <p class="importance-caveat hidden" id="importanceCaveat"></p>
+                </div>
+            </div>
+
+            <div class="insight-card table-card">
+                <h4>Similar Listings in Our Dataset</h4>
+                <div class="table-wrap">
+                    <table id="similarTable">
+                        <thead>
+                            <tr>
+                                <th>Make</th>
+                                <th>Model</th>
+                                <th>Year</th>
+                                <th>KM Driven</th>
+                                <th>Fuel</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="similarTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features-section">
+        <h2 data-animate="fade-up">Features</h2>
+        <div class="features-grid">
+            <div class="feature-card" data-animate="slide-in">
+                <h3>Machine Learning</h3>
+                <p>Advanced ML algorithms for accurate predictions.</p>
+            </div>
+            <div class="feature-card" data-animate="slide-in">
+                <h3>Random Forest Regression</h3>
+                <p>Robust model ensuring high precision.</p>
+            </div>
+            <div class="feature-card" data-animate="slide-in">
+                <h3>Fast Prediction</h3>
+                <p>Instant results powered by optimized computation.</p>
+            </div>
+            <div class="feature-card" data-animate="slide-in">
+                <h3>Market Comparison</h3>
+                <p>See how your estimate stacks up against real listings.</p>
+            </div>
+            <div class="feature-card" data-animate="slide-in">
+                <h3>Secure</h3>
+                <p>Data handled with top-level security protocols.</p>
+            </div>
+            <div class="feature-card" data-animate="slide-in">
+                <h3>Responsive</h3>
+                <p>Seamless experience across all devices.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section">
+        <h2 data-animate="fade-up">About the Technology</h2>
+        <p data-animate="fade-up">This AI-powered system uses machine learning models trained on large datasets of car
+            specifications and market prices. The backend leverages Random Forest Regression to predict the most
+            accurate price based on input parameters. The web interface is built using HTML, CSS, and JavaScript,
+            communicating with a Flask API endpoint for real-time predictions.</p>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2026 AI Car Price Predictor</p>
+            <div class="socials">
+                <a href="#">GitHub</a>
+                <a href="#">LinkedIn</a>
+                <a href="mailto:contact@example.com">Email</a>
+            </div>
+        </div>
+    </footer>
+
+    <button class="scroll-top" id="scrollTop">↑</button>
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>
